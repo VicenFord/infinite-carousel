@@ -2,6 +2,8 @@
 
 An infinite, scroll-driven image carousel built with React 19 and TypeScript. It loops in both directions, adapts to images of any size and aspect ratio, works on mobile and desktop, and renders the same handful of slides whether it holds 12 photos or 5,000.
 
+**Live demo:** https://infinite-pic-carousel.vercel.app
+
 ## Features
 
 - **Endless in both directions.** Scroll past the last photo to reach the first one, or scroll back from the first one to reach the last.
