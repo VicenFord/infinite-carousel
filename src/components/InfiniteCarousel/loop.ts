@@ -117,3 +117,46 @@ export function getRebasedScroll(scrollX: number, lapWidth: number, totalLaps: n
 
   return middleLap * lapWidth + offsetInLap
 }
+
+const MIN_LAPS = 3
+const TARGET_VIEWPORTS = 60
+const MAX_SCROLL_WIDTH = 8_000_000
+
+export function getLapCount(lapWidth: number, viewportWidth: number): number {
+  if (lapWidth <= 0) return 0
+
+  const wanted = Math.ceil((viewportWidth * TARGET_VIEWPORTS) / lapWidth)
+  const affordable = Math.floor(MAX_SCROLL_WIDTH / lapWidth)
+
+  return Math.max(MIN_LAPS, Math.min(wanted, affordable))
+}
+
+export type LoopAnchor = {
+  itemIndex: number
+  progress: number
+}
+
+function spanOf(itemIndex: number, layout: LoopLayout) {
+  const nextOffset =
+    itemIndex + 1 < layout.offsets.length ? layout.offsets[itemIndex + 1] : layout.lapWidth
+
+  return nextOffset - layout.offsets[itemIndex]
+}
+
+export function getAnchor(scrollX: number, layout: LoopLayout): LoopAnchor | null {
+  if (layout.widths.length === 0 || layout.lapWidth <= 0) return null
+
+  const lap = Math.floor(scrollX / layout.lapWidth)
+  const offsetInLap = scrollX - lap * layout.lapWidth
+  const itemIndex = findIndexAt(layout.offsets, offsetInLap)
+  const span = spanOf(itemIndex, layout)
+  const progress = span > 0 ? (offsetInLap - layout.offsets[itemIndex]) / span : 0
+
+  return { itemIndex, progress }
+}
+
+export function getAnchorOffset(anchor: LoopAnchor | null, layout: LoopLayout): number {
+  if (!anchor || anchor.itemIndex >= layout.widths.length) return 0
+
+  return layout.offsets[anchor.itemIndex] + anchor.progress * spanOf(anchor.itemIndex, layout)
+}

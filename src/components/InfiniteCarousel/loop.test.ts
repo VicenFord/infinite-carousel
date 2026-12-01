@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildLayout, findIndexAt, getRebasedScroll, getVisibleItems } from './loop'
+import {
+  buildLayout,
+  findIndexAt,
+  getAnchor,
+  getAnchorOffset,
+  getLapCount,
+  getRebasedScroll,
+  getVisibleItems,
+} from './loop'
 
 const uniform = (count: number, ratio = 1) => Array.from({ length: count }, () => ratio)
 
@@ -223,5 +231,72 @@ describe('getRebasedScroll', () => {
         expect(item.x - rebased).toBeCloseTo(before[i].x - scrollX, 6)
       })
     }
+  })
+})
+
+describe('getLapCount', () => {
+  it('returns 0 for an empty layout', () => {
+    expect(getLapCount(0, 1200)).toBe(0)
+  })
+
+  it('adds enough laps to cover many viewports when a lap is short', () => {
+    expect(getLapCount(1000, 400)).toBe(24)
+  })
+
+  it('never goes below three laps when a lap is long', () => {
+    expect(getLapCount(300_000, 1400)).toBe(3)
+  })
+
+  it('stays under the browser scroll width limit', () => {
+    const laps = getLapCount(1000, 200_000)
+    expect(laps * 1000).toBeLessThanOrEqual(8_000_000)
+    expect(laps).toBe(8000)
+  })
+})
+
+describe('getAnchor', () => {
+  const layout = buildLayout([1, 2, 1], 100, 20)
+
+  it('returns the item at the left edge and how far into it the edge is', () => {
+    expect(getAnchor(175, layout)).toEqual({ itemIndex: 1, progress: 0.25 })
+  })
+
+  it('counts the trailing gap as part of the item span', () => {
+    expect(getAnchor(110, layout)).toEqual({ itemIndex: 0, progress: 110 / 120 })
+  })
+
+  it('ignores which lap the position is in', () => {
+    expect(getAnchor(170 + layout.lapWidth * 7, layout)).toEqual(getAnchor(170, layout))
+  })
+
+  it('returns null for an empty layout', () => {
+    expect(getAnchor(100, buildLayout([], 100, 0))).toBeNull()
+  })
+})
+
+describe('getAnchorOffset', () => {
+  it('turns an anchor back into the same offset on the same layout', () => {
+    const layout = buildLayout(seededRatios(20, 3), 180, 10)
+    const anchor = getAnchor(1234.5, layout)
+    expect(getAnchorOffset(anchor, layout)).toBeCloseTo(1234.5, 6)
+  })
+
+  it('keeps the same item at the left edge when the height changes', () => {
+    const ratios = seededRatios(20, 11)
+    const small = buildLayout(ratios, 200, 12)
+    const large = buildLayout(ratios, 320, 12)
+    const anchor = getAnchor(small.offsets[6] + 40, small)
+    const offset = getAnchorOffset(anchor, large)
+    expect(findIndexAt(large.offsets, offset)).toBe(6)
+    expect(getAnchor(offset, large)?.progress).toBeCloseTo(anchor?.progress ?? -1, 6)
+  })
+
+  it('falls back to the start without an anchor', () => {
+    expect(getAnchorOffset(null, buildLayout([1], 100, 0))).toBe(0)
+  })
+
+  it('falls back to the start when the anchored item no longer exists', () => {
+    const anchor = { itemIndex: 9, progress: 0.5 }
+    expect(getAnchorOffset(anchor, buildLayout([1, 1], 100, 0))).toBe(0)
   })
 })
