@@ -88,10 +88,9 @@ export async function fetchPicsumPage(page: number, signal?: AbortSignal): Promi
 function toGalleryPhoto(image: PicsumImage, cycle: number): GalleryPhoto {
   return {
     key: cycle === 0 ? image.id : `${image.id}-${cycle}`,
-    alt: `Photo by ${image.author}`,
     width: image.width,
     height: image.height,
-    source: { kind: 'picsum', id: image.id },
+    source: { kind: 'picsum', id: image.id, author: image.author },
   }
 }
 

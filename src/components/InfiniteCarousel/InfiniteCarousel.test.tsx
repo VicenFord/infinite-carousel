@@ -229,4 +229,25 @@ describe('InfiniteCarousel', () => {
     const first = renderedIndexes()[0]
     expect(prefetchedIndexes()).toEqual([wrap(first - 1), wrap(first - 2), wrap(first - 3)])
   })
+  it('uses translated messages for its accessible names', () => {
+    render(
+      <InfiniteCarousel
+        items={makeItems(12)}
+        getKey={(item) => item.id}
+        getAspectRatio={(item) => item.ratio}
+        renderItem={(item) => item.id}
+        aria-label="Galería"
+        messages={{
+          carousel: 'carrusel',
+          slide: 'diapositiva',
+          slideLabel: (position, total) => `${position} de ${total}`,
+        }}
+      />,
+    )
+
+    const carousel = screen.getByRole('region', { name: 'Galería' })
+    expect(carousel).toHaveAttribute('aria-roledescription', 'carrusel')
+    expect(getSlides()[0]).toHaveAttribute('aria-roledescription', 'diapositiva')
+    expect(getSlides().map((slide) => slide.getAttribute('aria-label'))).toContain('1 de 12')
+  })
 })

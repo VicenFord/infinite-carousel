@@ -11,6 +11,7 @@ type Props<T extends string | number> = {
   options: readonly Option<T>[]
   value: T
   onChange: (value: T) => void
+  hideLegend?: boolean
 }
 
 export function SegmentedControl<T extends string | number>({
@@ -18,12 +19,13 @@ export function SegmentedControl<T extends string | number>({
   options,
   value,
   onChange,
+  hideLegend = false,
 }: Props<T>) {
   const name = useId()
 
   return (
     <fieldset className={styles.root}>
-      <legend className={styles.legend}>{legend}</legend>
+      <legend className={hideLegend ? styles.visuallyHidden : styles.legend}>{legend}</legend>
       <div className={styles.options}>
         {options.map((option) => (
           <label key={option.value} className={styles.option}>

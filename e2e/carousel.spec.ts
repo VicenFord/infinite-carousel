@@ -148,4 +148,21 @@ test.describe('infinite carousel', () => {
       .evaluateAll((slides) => [...new Set(slides.map((slide) => Math.round(slide.getBoundingClientRect().width)))])
     expect(widths.length).toBe(2)
   })
+  test('switches to Spanish and remembers the choice', async ({ page }) => {
+    await mockPicsum(page)
+    await page.goto('/')
+
+    await page.getByText('ES', { exact: true }).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Carrusel infinito')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR')
+    await expect(page.getByText('5.000', { exact: true })).toBeVisible()
+    const carousel = page.getByRole('region', { name: 'Galería de fotos' })
+    await expect(carousel).toHaveAttribute('aria-roledescription', 'carrusel')
+    await expect(carousel.locator('[aria-label="1 de 100"]')).toBeAttached()
+
+    await page.reload()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Carrusel infinito')
+  })
 })

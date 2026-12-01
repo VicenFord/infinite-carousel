@@ -57,10 +57,9 @@ describe('fetchPicsumPhotos', () => {
 
     expect(photo).toEqual({
       key: '7',
-      alt: 'Photo by Author 7',
       width: 3000,
       height: 2000,
-      source: { kind: 'picsum', id: '7' },
+      source: { kind: 'picsum', id: '7', author: 'Author 7' },
     })
   })
 

@@ -1,2 +1,2 @@
 export { InfiniteCarousel } from './InfiniteCarousel'
-export type { CarouselStats, InfiniteCarouselProps, SlideInfo } from './types'
+export type { CarouselMessages, CarouselStats, InfiniteCarouselProps, SlideInfo } from './types'

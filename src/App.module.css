@@ -9,7 +9,14 @@
 .header {
   display: grid;
   gap: var(--space-3);
-  max-inline-size: 60ch;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .eyebrow {
@@ -31,6 +38,7 @@
 }
 
 .lead {
+  max-inline-size: 60ch;
   color: var(--text-secondary);
   font-size: var(--font-size-lg);
 }

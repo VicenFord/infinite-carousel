@@ -13,6 +13,12 @@ export type CarouselStats = {
   index: number
 }
 
+export type CarouselMessages = {
+  carousel: string
+  slide: string
+  slideLabel: (position: number, total: number) => string
+}
+
 export type InfiniteCarouselProps<T> = {
   items: readonly T[]
   getKey: (item: T) => string
@@ -24,6 +30,7 @@ export type InfiniteCarouselProps<T> = {
   prefetch?: number
   onPrefetch?: (item: T, slide: SlideInfo) => void
   emptyState?: ReactNode
+  messages?: Partial<CarouselMessages>
   className?: string
   onStatsChange?: (stats: CarouselStats) => void
 }

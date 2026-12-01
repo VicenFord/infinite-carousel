@@ -14,6 +14,7 @@ An infinite, scroll-driven image carousel built with React 19 and TypeScript. It
 - **Fast on small screens.** The next few photos in the scroll direction are prefetched with low priority without adding DOM nodes, a tiny blurred placeholder shows while each photo loads, and connections to the image service are opened early with `preconnect`.
 - **Loading, empty and error states.** A skeleton while photos load, an empty state when there is nothing to show, and an error state with retry that tells offline and timeout errors apart.
 - **Reusable.** The carousel is generic over its items and knows nothing about Picsum or images.
+- **English and Spanish.** The demo detects the browser language, can be switched at any time and remembers the choice. Numbers are formatted per locale, and the carousel's accessible names are translatable.
 - **Playground.** Switch between 12, 100, 1,000 and 5,000 Picsum photos, add your own photos of any size, and show live stats of how many slides are in the DOM.
 
 ## Getting started
@@ -64,6 +65,7 @@ import { InfiniteCarousel } from '@/components/InfiniteCarousel'
 | `prefetch` | `number` | How many items past the rendered window are passed to `onPrefetch`. Defaults to `3` |
 | `onPrefetch` | `(item: T, slide: SlideInfo) => void` | Called for the upcoming items in the scroll direction, so their content can be loaded before they are mounted |
 | `emptyState` | `ReactNode` | Shown when there are no items |
+| `messages` | `Partial<CarouselMessages>` | Translations for the accessible names: `carousel`, `slide` and `slideLabel(position, total)`. Defaults to English |
 | `className` | `string` | Extra class for the scroll container |
 | `onStatsChange` | `(stats: CarouselStats) => void` | Reports total items, mounted slides, the item at the left edge and how many full loops away from the starting point the user is |
 
@@ -95,6 +97,7 @@ The code is split in layers, and each layer only knows about the one below it:
 ```
 features/playground   demo UI: controls, uploads, stats
 features/gallery      Picsum client, loading and error states, image rendering
+i18n                  typed dictionaries, locale detection, language switcher
 components/InfiniteCarousel
   InfiniteCarousel    renders the visible slides with carousel semantics
   useInfiniteCarousel measures the viewport, listens to scroll, recenters, maps the wheel
@@ -107,6 +110,17 @@ components/InfiniteCarousel
 - **Recentering.** On `scrollend` (with a timer fallback where unsupported), `getRebasedScroll` moves the position back to the middle lap when it gets close to either end.
 - **Rendering.** Scroll events are read in a `requestAnimationFrame`, and React state only changes when the set of visible slides changes.
 - **Resizing.** Before a new layout is applied, the item at the left edge and how far into it the edge is are stored, then restored on the new layout.
+
+## Internationalization
+
+The demo ships in English and Spanish (Argentina) without an i18n library:
+
+- Messages live in typed dictionaries (`src/i18n/messages`). The Spanish dictionary has the same type as the English one, so a missing translation fails the build.
+- Plurals use `Intl.PluralRules` and numbers use `Intl.NumberFormat`, so 5,000 becomes 5.000 in Spanish.
+- The initial language comes from a previous choice or the browser languages, falls back to English, is stored in `localStorage` and is reflected in `<html lang>`.
+- The carousel itself stays independent of the app's i18n: it receives its accessible names through the `messages` prop.
+
+Adding a language means adding one dictionary and one entry in `src/i18n/locale.ts`.
 
 ## Accessibility
 
@@ -134,6 +148,7 @@ components/InfiniteCarousel
 5. [CSS Modules and design tokens](docs/adr/0005-css-modules-and-design-tokens.md)
 6. [React Compiler instead of manual memoization](docs/adr/0006-react-compiler.md)
 7. [Prefetch beyond the rendered window](docs/adr/0007-prefetch-beyond-the-rendered-window.md)
+8. [Internationalization without a library](docs/adr/0008-internationalization-without-a-library.md)
 
 What I would use in a product team instead is described in [docs/alternative-stack.md](docs/alternative-stack.md).
 

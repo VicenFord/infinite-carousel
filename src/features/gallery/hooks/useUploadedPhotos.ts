@@ -22,10 +22,9 @@ async function readPhoto(file: File): Promise<{ photo: GalleryPhoto; url: string
       url,
       photo: {
         key: `upload-${crypto.randomUUID()}`,
-        alt: file.name,
         width,
         height,
-        source: { kind: 'upload', url },
+        source: { kind: 'upload', url, name: file.name },
       },
     }
   } catch (error) {

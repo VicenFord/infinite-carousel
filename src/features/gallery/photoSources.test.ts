@@ -16,18 +16,16 @@ class ImageStub {
 
 const picsumPhoto = (id: string): GalleryPhoto => ({
   key: id,
-  alt: `Photo ${id}`,
   width: 3000,
   height: 2000,
-  source: { kind: 'picsum', id },
+  source: { kind: 'picsum', id, author: `Author ${id}` },
 })
 
 const uploadedPhoto: GalleryPhoto = {
   key: 'upload-1',
-  alt: 'holiday.jpg',
   width: 800,
   height: 600,
-  source: { kind: 'upload', url: 'blob:http://localhost/1' },
+  source: { kind: 'upload', url: 'blob:http://localhost/1', name: 'holiday.jpg' },
 }
 
 beforeEach(() => {

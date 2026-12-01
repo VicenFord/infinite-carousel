@@ -1,42 +1,49 @@
 import { useState } from 'react'
 import type { CarouselStats } from '@/components/InfiniteCarousel'
+import { SegmentedControl } from '@/components/SegmentedControl'
 import { PhotoCarousel, PicsumGallery, useUploadedPhotos } from '@/features/gallery'
-import { SegmentedControl } from './components/SegmentedControl'
+import { useI18n } from '@/i18n'
 import { StatsPanel } from './components/StatsPanel'
 import styles from './Playground.module.css'
 
 type Source = 'picsum' | 'uploads'
 
-const SOURCE_OPTIONS = [
-  { value: 'picsum', label: 'Picsum' },
-  { value: 'uploads', label: 'Your photos' },
-] as const
+const COUNTS = [12, 100, 1000, 5000] as const
 
-const COUNT_OPTIONS = [
-  { value: 12, label: '12' },
-  { value: 100, label: '100' },
-  { value: 1000, label: '1,000' },
-  { value: 5000, label: '5,000' },
-] as const
-
-type Count = (typeof COUNT_OPTIONS)[number]['value']
+type Count = (typeof COUNTS)[number]
 
 export function Playground() {
+  const { t, formatNumber } = useI18n()
   const [source, setSource] = useState<Source>('picsum')
   const [count, setCount] = useState<Count>(100)
   const [showStats, setShowStats] = useState(false)
   const [stats, setStats] = useState<CarouselStats | null>(null)
   const uploads = useUploadedPhotos()
 
+  const sourceOptions = [
+    { value: 'picsum', label: t.playground.picsum },
+    { value: 'uploads', label: t.playground.uploads },
+  ] as const
+  const countOptions = COUNTS.map((value) => ({ value, label: formatNumber(value) }))
   const onStatsChange = showStats ? setStats : undefined
 
   return (
-    <section className={styles.root} aria-label="Carousel playground">
+    <section className={styles.root} aria-label={t.playground.label}>
       <div className={styles.toolbar}>
-        <SegmentedControl legend="Source" options={SOURCE_OPTIONS} value={source} onChange={setSource} />
+        <SegmentedControl
+          legend={t.playground.source}
+          options={sourceOptions}
+          value={source}
+          onChange={setSource}
+        />
 
         {source === 'picsum' ? (
-          <SegmentedControl legend="Photos" options={COUNT_OPTIONS} value={count} onChange={setCount} />
+          <SegmentedControl
+            legend={t.playground.photos}
+            options={countOptions}
+            value={count}
+            onChange={setCount}
+          />
         ) : (
           <div className={styles.actions}>
             <label className={styles.button}>
@@ -51,11 +58,11 @@ export function Playground() {
                   event.currentTarget.value = ''
                 }}
               />
-              Add photos
+              {t.playground.addPhotos}
             </label>
             {uploads.photos.length > 0 && (
               <button type="button" className={styles.button} onClick={uploads.clear}>
-                Clear
+                {t.playground.clear}
               </button>
             )}
           </div>
@@ -67,7 +74,7 @@ export function Playground() {
             checked={showStats}
             onChange={(event) => setShowStats(event.currentTarget.checked)}
           />
-          Show stats
+          {t.playground.showStats}
         </label>
       </div>
 
@@ -76,17 +83,15 @@ export function Playground() {
       ) : (
         <PhotoCarousel
           photos={uploads.photos}
-          aria-label="Your photos"
-          emptyState="Add a few photos of any size to see how the carousel adapts to them."
+          aria-label={t.gallery.uploadsLabel}
+          emptyState={t.playground.uploadsEmpty}
           onStatsChange={onStatsChange}
         />
       )}
 
       {source === 'uploads' && uploads.rejected > 0 && (
         <p className={styles.notice} role="status">
-          {uploads.rejected === 1
-            ? '1 file was skipped because it is not a readable image.'
-            : `${uploads.rejected} files were skipped because they are not readable images.`}
+          {t.playground.skipped(uploads.rejected)}
         </p>
       )}
 

@@ -1,11 +1,17 @@
 import { useEffect } from 'react'
 import styles from './InfiniteCarousel.module.css'
-import type { InfiniteCarouselProps } from './types'
+import type { CarouselMessages, InfiniteCarouselProps } from './types'
 import { useInfiniteCarousel } from './useInfiniteCarousel'
 
 const DEFAULT_GAP = 12
 const DEFAULT_OVERSCAN = 2
 const DEFAULT_PREFETCH = 3
+
+const DEFAULT_MESSAGES: CarouselMessages = {
+  carousel: 'carousel',
+  slide: 'slide',
+  slideLabel: (position, total) => `${position} of ${total}`,
+}
 
 export function InfiniteCarousel<T>({
   items,
@@ -18,6 +24,7 @@ export function InfiniteCarousel<T>({
   prefetch = DEFAULT_PREFETCH,
   onPrefetch,
   emptyState = 'Nothing to show yet.',
+  messages,
   className,
   onStatsChange,
 }: InfiniteCarouselProps<T>) {
@@ -47,6 +54,7 @@ export function InfiniteCarousel<T>({
     }
   }, [onPrefetch, upcoming, items, height])
 
+  const text = { ...DEFAULT_MESSAGES, ...messages }
   const isEmpty = items.length === 0
   const rootClassName = className ? `${styles.root} ${className}` : styles.root
 
@@ -55,7 +63,7 @@ export function InfiniteCarousel<T>({
       ref={containerRef}
       className={rootClassName}
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={text.carousel}
       aria-label={ariaLabel}
       tabIndex={isEmpty ? undefined : 0}
     >
@@ -71,8 +79,8 @@ export function InfiniteCarousel<T>({
                 key={`${slide.logicalLap}:${getKey(item)}`}
                 className={styles.slide}
                 role="group"
-                aria-roledescription="slide"
-                aria-label={`${slide.itemIndex + 1} of ${total}`}
+                aria-roledescription={text.slide}
+                aria-label={text.slideLabel(slide.itemIndex + 1, total)}
                 style={{
                   inlineSize: slide.width,
                   transform: `translate3d(${slide.x}px, 0, 0)`,

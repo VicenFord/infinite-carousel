@@ -1,4 +1,5 @@
 import type { CarouselStats } from '@/components/InfiniteCarousel'
+import { useI18n, type Messages } from '@/i18n'
 import type { PicsumError } from '../api/picsum'
 import { usePicsumPhotos } from '../hooks/usePicsumPhotos'
 import { CarouselSkeleton } from './CarouselSkeleton'
@@ -10,33 +11,39 @@ type Props = {
   onStatsChange?: (stats: CarouselStats) => void
 }
 
-function getErrorMessage(error: PicsumError) {
+function getErrorMessage(error: PicsumError, t: Messages) {
   switch (error.kind) {
     case 'offline':
-      return 'You seem to be offline. Check your connection and try again.'
+      return t.gallery.errorOffline
     case 'timeout':
-      return 'The photo service is taking too long to respond.'
+      return t.gallery.errorTimeout
     default:
-      return 'Something went wrong while loading the photos.'
+      return t.gallery.errorGeneric
   }
 }
 
 export function PicsumGallery({ count, onStatsChange }: Props) {
+  const { t } = useI18n()
   const { state, retry } = usePicsumPhotos(count)
 
-  if (state.status === 'loading') return <CarouselSkeleton />
+  if (state.status === 'loading') return <CarouselSkeleton label={t.gallery.loading} />
 
   if (state.status === 'error') {
     return (
       <ErrorState
-        title="We couldn't load the photos"
-        message={getErrorMessage(state.error)}
+        title={t.gallery.errorTitle}
+        message={getErrorMessage(state.error, t)}
+        retryLabel={t.gallery.retry}
         onRetry={retry}
       />
     )
   }
 
   return (
-    <PhotoCarousel photos={state.photos} aria-label="Photo gallery" onStatsChange={onStatsChange} />
+    <PhotoCarousel
+      photos={state.photos}
+      aria-label={t.gallery.picsumLabel}
+      onStatsChange={onStatsChange}
+    />
   )
 }
