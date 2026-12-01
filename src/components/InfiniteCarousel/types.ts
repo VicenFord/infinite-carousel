@@ -21,6 +21,8 @@ export type InfiniteCarouselProps<T> = {
   'aria-label': string
   gap?: number
   overscan?: number
+  prefetch?: number
+  onPrefetch?: (item: T, slide: SlideInfo) => void
   emptyState?: ReactNode
   className?: string
   onStatsChange?: (stats: CarouselStats) => void

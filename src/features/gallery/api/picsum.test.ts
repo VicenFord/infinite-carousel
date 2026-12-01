@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchPicsumPhotos, getPicsumPhotoUrl, PicsumError } from './picsum'
+import { fetchPicsumPhotos, getPicsumPhotoUrl, getPicsumPlaceholderUrl, PicsumError } from './picsum'
 
 const image = (id: number) => ({
   id: String(id),
@@ -144,5 +144,13 @@ describe('getPicsumPhotoUrl', () => {
 
   it('never requests more pixels than the original image has', () => {
     expect(getPicsumPhotoUrl('10', original, 2000, 2)).toBe('https://picsum.photos/id/10/3000/2000.webp')
+  })
+})
+
+describe('getPicsumPlaceholderUrl', () => {
+  it('requests a tiny version with the same aspect ratio', () => {
+    expect(getPicsumPlaceholderUrl('10', { width: 3000, height: 2000 })).toBe(
+      'https://picsum.photos/id/10/32/21.webp',
+    )
   })
 })

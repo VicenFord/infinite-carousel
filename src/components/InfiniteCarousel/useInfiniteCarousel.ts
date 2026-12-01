@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   buildLayout,
+  getAdjacentItems,
   getAnchor,
   getAnchorOffset,
   getLapCount,
@@ -9,6 +10,7 @@ import {
   type LoopAnchor,
   type LoopItem,
   type LoopLayout,
+  type ScrollDirection,
 } from './loop'
 
 export type VisibleSlide = LoopItem & {
@@ -24,20 +26,28 @@ type Frame = {
   slides: VisibleSlide[]
   lap: number
   index: number
+  direction: ScrollDirection
 }
 
 type Options = {
   ratios: readonly number[]
   gap: number
   overscan: number
+  prefetch: number
 }
 
 const SCROLL_END_FALLBACK_MS = 120
 const LINE_HEIGHT_PX = 16
-const EMPTY_FRAME: Frame = { slides: [], lap: 0, index: 0 }
+const MIN_DIRECTION_DELTA_PX = 1
+const EMPTY_FRAME: Frame = { slides: [], lap: 0, index: 0, direction: 1 }
 
 function isSameFrame(a: Frame, b: Frame) {
-  if (a.lap !== b.lap || a.index !== b.index || a.slides.length !== b.slides.length) {
+  if (
+    a.lap !== b.lap ||
+    a.index !== b.index ||
+    a.direction !== b.direction ||
+    a.slides.length !== b.slides.length
+  ) {
     return false
   }
 
@@ -58,7 +68,7 @@ function wheelDeltaToPixels(event: WheelEvent, pageWidth: number) {
   return event.deltaY
 }
 
-export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
+export function useInfiniteCarousel({ ratios, gap, overscan, prefetch }: Options) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [viewport, setViewport] = useState<Viewport>({ width: 0, height: 0 })
   const [frame, setFrame] = useState<Frame>(EMPTY_FRAME)
@@ -71,6 +81,8 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
   const anchorRef = useRef<LoopAnchor | null>(null)
   const lapShiftRef = useRef(0)
   const logicalLapRef = useRef(0)
+  const lastScrollXRef = useRef(0)
+  const directionRef = useRef<ScrollDirection>(1)
 
   useLayoutEffect(() => {
     layoutRef.current = layout
@@ -114,6 +126,10 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
       const anchor = getAnchor(scrollX, current)
       anchorRef.current = anchor
 
+      const delta = scrollX - lastScrollXRef.current
+      if (Math.abs(delta) >= MIN_DIRECTION_DELTA_PX) directionRef.current = delta > 0 ? 1 : -1
+      lastScrollXRef.current = scrollX
+
       const next: Frame = {
         slides: getVisibleItems(scrollX, viewport.width, current, overscan).map((item) => ({
           ...item,
@@ -121,6 +137,7 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
         })),
         lap: Math.floor(scrollX / current.lapWidth) - lapShift,
         index: anchor?.itemIndex ?? 0,
+        direction: directionRef.current,
       }
 
       logicalLapRef.current = next.lap
@@ -135,13 +152,15 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
 
       lapShiftRef.current += Math.round((rebased - scrollX) / lapWidth)
       element.scrollLeft = rebased
-      publish(rebased)
+      lastScrollXRef.current = element.scrollLeft
+      publish(element.scrollLeft)
     }
 
     lapShiftRef.current = middleLap - logicalLapRef.current
     const start = middleLap * lapWidth + getAnchorOffset(anchorRef.current, layoutRef.current)
     element.scrollLeft = start
-    publish(start)
+    lastScrollXRef.current = element.scrollLeft
+    publish(element.scrollLeft)
 
     let animationFrame = 0
     let fallbackTimer: ReturnType<typeof setTimeout> | undefined
@@ -182,11 +201,16 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
     }
   }, [lapWidth, itemCount, laps, viewport.width, overscan])
 
+  const slides = isReady ? frame.slides : EMPTY_FRAME.slides
+  const edge = frame.direction === 1 ? slides.at(-1) : slides.at(0)
+  const upcoming = edge ? getAdjacentItems(edge, layout, prefetch, frame.direction) : []
+
   return {
     containerRef,
     trackWidth,
     height: viewport.height,
-    slides: isReady ? frame.slides : EMPTY_FRAME.slides,
+    slides,
+    upcoming,
     lap: isReady ? frame.lap : 0,
     index: isReady ? frame.index : 0,
   }

@@ -199,4 +199,34 @@ describe('InfiniteCarousel', () => {
     expect(carousel.scrollLeft).toBeGreaterThan(5)
     expect(currentLoop()).toBe(beforeRecenter)
   })
+  it('asks to prefetch the items past the rendered window in the scroll direction', async () => {
+    const onPrefetch = vi.fn()
+    const items = makeItems(12)
+    render(
+      <InfiniteCarousel
+        items={items}
+        getKey={(item) => item.id}
+        getAspectRatio={(item) => item.ratio}
+        renderItem={(item) => item.id}
+        aria-label="Prefetch carousel"
+        onPrefetch={onPrefetch}
+      />,
+    )
+    const carousel = screen.getByRole('region', { name: 'Prefetch carousel' })
+    const renderedIndexes = () =>
+      getSlides().map((slide) => Number.parseInt(slide.getAttribute('aria-label') ?? '', 10) - 1)
+    const prefetchedIndexes = () => onPrefetch.mock.calls.slice(-3).map(([, slide]) => slide.index)
+    const wrap = (index: number) => (index + items.length) % items.length
+
+    const last = renderedIndexes().at(-1) ?? 0
+    expect(prefetchedIndexes()).toEqual([wrap(last + 1), wrap(last + 2), wrap(last + 3)])
+    expect(onPrefetch.mock.calls[0][1]).toMatchObject({ width: 300, height: 300 })
+
+    carousel.scrollLeft -= 700
+    fireEvent.scroll(carousel)
+    await act(() => new Promise(requestAnimationFrame))
+
+    const first = renderedIndexes()[0]
+    expect(prefetchedIndexes()).toEqual([wrap(first - 1), wrap(first - 2), wrap(first - 3)])
+  })
 })

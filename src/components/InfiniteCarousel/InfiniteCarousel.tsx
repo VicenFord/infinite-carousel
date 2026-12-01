@@ -5,6 +5,7 @@ import { useInfiniteCarousel } from './useInfiniteCarousel'
 
 const DEFAULT_GAP = 12
 const DEFAULT_OVERSCAN = 2
+const DEFAULT_PREFETCH = 3
 
 export function InfiniteCarousel<T>({
   items,
@@ -14,15 +15,18 @@ export function InfiniteCarousel<T>({
   'aria-label': ariaLabel,
   gap = DEFAULT_GAP,
   overscan = DEFAULT_OVERSCAN,
+  prefetch = DEFAULT_PREFETCH,
+  onPrefetch,
   emptyState = 'Nothing to show yet.',
   className,
   onStatsChange,
 }: InfiniteCarouselProps<T>) {
   const ratios = items.map(getAspectRatio)
-  const { containerRef, trackWidth, height, slides, lap, index } = useInfiniteCarousel({
+  const { containerRef, trackWidth, height, slides, upcoming, lap, index } = useInfiniteCarousel({
     ratios,
     gap,
     overscan,
+    prefetch: onPrefetch ? prefetch : 0,
   })
 
   const visibleSlides = slides.filter((slide) => slide.itemIndex < items.length)
@@ -32,6 +36,16 @@ export function InfiniteCarousel<T>({
   useEffect(() => {
     onStatsChange?.({ total, rendered, lap, index })
   }, [onStatsChange, total, rendered, lap, index])
+
+  useEffect(() => {
+    if (!onPrefetch) return
+
+    for (const slide of upcoming) {
+      if (slide.itemIndex < items.length) {
+        onPrefetch(items[slide.itemIndex], { index: slide.itemIndex, width: slide.width, height })
+      }
+    }
+  }, [onPrefetch, upcoming, items, height])
 
   const isEmpty = items.length === 0
   const rootClassName = className ? `${styles.root} ${className}` : styles.root

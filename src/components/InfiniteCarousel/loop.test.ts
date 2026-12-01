@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildLayout,
   findIndexAt,
+  getAdjacentItems,
   getAnchor,
   getAnchorOffset,
   getLapCount,
@@ -298,5 +299,33 @@ describe('getAnchorOffset', () => {
   it('falls back to the start when the anchored item no longer exists', () => {
     const anchor = { itemIndex: 9, progress: 0.5 }
     expect(getAnchorOffset(anchor, buildLayout([1, 1], 100, 0))).toBe(0)
+  })
+})
+
+describe('getAdjacentItems', () => {
+  const layout = buildLayout(uniform(5), 100, 0)
+
+  it('returns the items after the edge when scrolling forward, across laps', () => {
+    const edge = { lap: 2, itemIndex: 3, x: 1300, width: 100 }
+    expect(getAdjacentItems(edge, layout, 3, 1).map((item) => [item.lap, item.itemIndex])).toEqual([
+      [2, 4],
+      [3, 0],
+      [3, 1],
+    ])
+  })
+
+  it('returns the items before the edge when scrolling backward, across laps', () => {
+    const edge = { lap: 0, itemIndex: 1, x: 100, width: 100 }
+    expect(getAdjacentItems(edge, layout, 3, -1).map((item) => [item.lap, item.itemIndex])).toEqual([
+      [0, 0],
+      [-1, 4],
+      [-1, 3],
+    ])
+  })
+
+  it('returns nothing when the count is zero or the layout is empty', () => {
+    const edge = { lap: 0, itemIndex: 0, x: 0, width: 100 }
+    expect(getAdjacentItems(edge, layout, 0, 1)).toEqual([])
+    expect(getAdjacentItems(edge, buildLayout([], 100, 0), 3, 1)).toEqual([])
   })
 })

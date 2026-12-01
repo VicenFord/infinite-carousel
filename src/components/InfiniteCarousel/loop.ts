@@ -160,3 +160,19 @@ export function getAnchorOffset(anchor: LoopAnchor | null, layout: LoopLayout): 
 
   return layout.offsets[anchor.itemIndex] + anchor.progress * spanOf(anchor.itemIndex, layout)
 }
+
+export type ScrollDirection = 1 | -1
+
+export function getAdjacentItems(
+  edge: LoopItem,
+  layout: LoopLayout,
+  count: number,
+  direction: ScrollDirection,
+): LoopItem[] {
+  const total = layout.widths.length
+  if (total === 0 || count <= 0) return []
+
+  const edgeIndex = edge.lap * total + edge.itemIndex
+
+  return Array.from({ length: count }, (_, i) => itemAt(edgeIndex + direction * (i + 1), layout))
+}

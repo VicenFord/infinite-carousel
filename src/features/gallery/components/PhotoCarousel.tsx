@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { InfiniteCarousel, type CarouselStats } from '@/components/InfiniteCarousel'
+import { prefetchPhoto } from '../photoSources'
 import type { GalleryPhoto } from '../types'
 import { PhotoImage } from './PhotoImage'
 
@@ -25,6 +26,7 @@ export function PhotoCarousel({ photos, ...props }: Props) {
           priority={slide.index < PRIORITY_COUNT}
         />
       )}
+      onPrefetch={(photo, slide) => prefetchPhoto(photo, slide.width)}
       {...props}
     />
   )

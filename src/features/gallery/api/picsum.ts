@@ -25,6 +25,7 @@ const PAGE_SIZE = 100
 const MAX_PAGES = 10
 const REQUEST_TIMEOUT_MS = 10_000
 const SIZE_STEP = 100
+const PLACEHOLDER_WIDTH = 32
 
 const isPositiveNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -126,4 +127,10 @@ export function getPicsumPhotoUrl(
   const height = Math.round((width * original.height) / original.width)
 
   return `${IMAGE_URL}/${id}/${width}/${height}.webp`
+}
+
+export function getPicsumPlaceholderUrl(id: string, original: { width: number; height: number }) {
+  const height = Math.max(1, Math.round((PLACEHOLDER_WIDTH * original.height) / original.width))
+
+  return `${IMAGE_URL}/${id}/${PLACEHOLDER_WIDTH}/${height}.webp`
 }

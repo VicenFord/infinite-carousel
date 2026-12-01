@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getPicsumPhotoUrl } from '../api/picsum'
+import { getPhotoUrl, getPlaceholderUrl } from '../photoSources'
 import type { GalleryPhoto } from '../types'
 import styles from './PhotoImage.module.css'
 
@@ -11,17 +11,9 @@ type Props = {
 
 type Status = 'loading' | 'loaded' | 'error'
 
-const MAX_PIXEL_RATIO = 2
-
-function getSource(photo: GalleryPhoto, displayWidth: number) {
-  if (photo.source.kind === 'upload') return photo.source.url
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO)
-  return getPicsumPhotoUrl(photo.source.id, photo, displayWidth, pixelRatio)
-}
-
 export function PhotoImage({ photo, displayWidth, priority = false }: Props) {
   const [status, setStatus] = useState<Status>('loading')
+  const placeholder = getPlaceholderUrl(photo)
 
   if (status === 'error') {
     return (
@@ -41,21 +33,34 @@ export function PhotoImage({ photo, displayWidth, priority = false }: Props) {
   }
 
   return (
-    <img
-      ref={(node) => {
-        if (node?.complete && node.naturalWidth > 0) setStatus('loaded')
-      }}
-      className={styles.image}
-      src={getSource(photo, displayWidth)}
-      alt={photo.alt}
-      width={photo.width}
-      height={photo.height}
-      decoding="async"
-      fetchPriority={priority ? 'high' : 'auto'}
-      draggable={false}
-      data-loaded={status === 'loaded'}
-      onLoad={() => setStatus('loaded')}
-      onError={() => setStatus('error')}
-    />
+    <div className={styles.frame}>
+      {placeholder && status !== 'loaded' && (
+        <img
+          className={styles.placeholder}
+          src={placeholder}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
+          draggable={false}
+        />
+      )}
+      <img
+        ref={(node) => {
+          if (node?.complete && node.naturalWidth > 0) setStatus('loaded')
+        }}
+        className={styles.image}
+        src={getPhotoUrl(photo, displayWidth)}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        draggable={false}
+        data-loaded={status === 'loaded'}
+        onLoad={() => setStatus('loaded')}
+        onError={() => setStatus('error')}
+      />
+    </div>
   )
 }

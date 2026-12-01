@@ -9,6 +9,7 @@ An infinite, scroll-driven image carousel built with React 19 and TypeScript. It
 - **Any size, any aspect ratio.** Slides share a responsive height and take their width from each image's aspect ratio, known before the image downloads, so nothing jumps while loading.
 - **Constant DOM size.** Only visible slides plus a small overscan are mounted: about 7 slides on desktop for 12, 1,000 or 5,000 photos.
 - **Right-sized images.** Each photo is requested at its displayed width times the device pixel ratio, rounded to 100px steps for better cache reuse.
+- **Fast on small screens.** The next few photos in the scroll direction are prefetched with low priority without adding DOM nodes, a tiny blurred placeholder shows while each photo loads, and connections to the image service are opened early with `preconnect`.
 - **Loading, empty and error states.** A skeleton while photos load, an empty state when there is nothing to show, and an error state with retry that tells offline and timeout errors apart.
 - **Reusable.** The carousel is generic over its items and knows nothing about Picsum or images.
 - **Playground.** Switch between 12, 100, 1,000 and 5,000 Picsum photos, add your own photos of any size, and show live stats of how many slides are in the DOM.
@@ -58,6 +59,8 @@ import { InfiniteCarousel } from '@/components/InfiniteCarousel'
 | `aria-label` | `string` | Accessible name of the carousel |
 | `gap` | `number` | Space between slides in pixels. Defaults to `12` |
 | `overscan` | `number` | Extra slides rendered on each side. Defaults to `2` |
+| `prefetch` | `number` | How many items past the rendered window are passed to `onPrefetch`. Defaults to `3` |
+| `onPrefetch` | `(item: T, slide: SlideInfo) => void` | Called for the upcoming items in the scroll direction, so their content can be loaded before they are mounted |
 | `emptyState` | `ReactNode` | Shown when there are no items |
 | `className` | `string` | Extra class for the scroll container |
 | `onStatsChange` | `(stats: CarouselStats) => void` | Reports total items, mounted slides, the item at the left edge and how many full loops away from the starting point the user is |
@@ -128,6 +131,7 @@ components/InfiniteCarousel
 4. [No carousel or virtualization libraries](docs/adr/0004-no-carousel-or-virtualization-libraries.md)
 5. [CSS Modules and design tokens](docs/adr/0005-css-modules-and-design-tokens.md)
 6. [React Compiler instead of manual memoization](docs/adr/0006-react-compiler.md)
+7. [Prefetch beyond the rendered window](docs/adr/0007-prefetch-beyond-the-rendered-window.md)
 
 What I would use in a product team instead is described in [docs/alternative-stack.md](docs/alternative-stack.md).
 
@@ -143,5 +147,4 @@ What I would use in a product team instead is described in [docs/alternative-sta
 - Optional scroll snapping that does not conflict with recentering.
 - An imperative `scrollToIndex` exposed through a ref.
 - Right-to-left support.
-- Prefetching the next few images in the scroll direction.
 - Visual regression tests and publishing the component as a package.

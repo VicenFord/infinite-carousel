@@ -1,9 +1,25 @@
+.frame {
+  position: relative;
+  block-size: 100%;
+}
+
+.placeholder,
 .image {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.placeholder {
+  filter: blur(14px);
+  transform: scale(1.08);
+}
+
+.image {
   opacity: 0;
   transition: opacity var(--duration-base, 220ms) ease-out;
 }
