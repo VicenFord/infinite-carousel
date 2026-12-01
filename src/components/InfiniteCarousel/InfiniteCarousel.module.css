@@ -1,6 +1,5 @@
 .root {
   --carousel-height: clamp(220px, 55vh, 520px);
-  --carousel-gap: var(--space-3, 12px);
   --carousel-radius: var(--radius-md, 14px);
   --carousel-placeholder: var(--surface-sunken, #1b1b1b);
   --carousel-focus-ring: var(--focus-ring, #f8df7a);
@@ -13,7 +12,6 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   contain: layout paint;
-  touch-action: pan-x pan-y;
 }
 
 .root::-webkit-scrollbar {
@@ -22,7 +20,7 @@
 
 .root:focus-visible {
   outline: 2px solid var(--carousel-focus-ring);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 .track {
@@ -40,23 +38,13 @@
   contain: strict;
 }
 
-.media {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  user-select: none;
-  -webkit-user-drag: none;
-  opacity: 0;
-  transition: opacity var(--carousel-fade-duration) ease-out;
-}
-
-.media[data-loaded='true'] {
-  opacity: 1;
-}
-
 .empty {
   display: grid;
   place-items: center;
   block-size: 100%;
+  padding: var(--space-6, 24px);
+  border: 1px dashed var(--border-subtle, #2a2a2a);
+  border-radius: var(--carousel-radius);
   color: var(--text-secondary, #a6a6a6);
+  text-align: center;
 }
