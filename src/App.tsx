@@ -1,5 +1,5 @@
 import './App.css'
-import { InfiniteCarousel } from './components/InfiniteCarousel'
+import { InfiniteCarousel } from '@/components/InfiniteCarousel'
 
 function App() {
   return (

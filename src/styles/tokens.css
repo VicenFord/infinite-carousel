@@ -1,0 +1,85 @@
+:root {
+  color-scheme: dark;
+
+  --color-black: #0a0a0a;
+  --color-ink-900: #121212;
+  --color-ink-800: #1b1b1b;
+  --color-ink-700: #2a2a2a;
+  --color-ink-500: #5e5e5e;
+  --color-ink-300: #a6a6a6;
+  --color-ink-100: #efefef;
+  --color-white: #ffffff;
+
+  --color-gold-100: #fdf3c4;
+  --color-gold-300: #f8df7a;
+  --color-gold-500: #f2c94c;
+  --color-gold-700: #c99a1e;
+  --gradient-gold: linear-gradient(
+    135deg,
+    var(--color-gold-300) 0%,
+    var(--color-gold-500) 55%,
+    var(--color-gold-700) 100%
+  );
+
+  --surface-page: var(--color-black);
+  --surface-raised: var(--color-ink-900);
+  --surface-sunken: var(--color-ink-800);
+  --border-subtle: var(--color-ink-700);
+  --text-primary: var(--color-ink-100);
+  --text-secondary: var(--color-ink-300);
+  --text-muted: var(--color-ink-500);
+  --text-accent: var(--color-gold-500);
+  --text-on-accent: var(--color-black);
+  --focus-ring: var(--color-gold-300);
+
+  --font-sans: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --font-size-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.15;
+  --line-height-normal: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-glow: 0 0 0 1px rgb(242 201 76 / 0.35), 0 8px 32px rgb(242 201 76 / 0.12);
+
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --z-overlay: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

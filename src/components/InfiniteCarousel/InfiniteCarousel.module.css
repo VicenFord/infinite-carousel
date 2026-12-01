@@ -1,3 +1,62 @@
-.title{
-    color: red;
+.root {
+  --carousel-height: clamp(220px, 55vh, 520px);
+  --carousel-gap: var(--space-3, 12px);
+  --carousel-radius: var(--radius-md, 14px);
+  --carousel-placeholder: var(--surface-sunken, #1b1b1b);
+  --carousel-focus-ring: var(--focus-ring, #f8df7a);
+  --carousel-fade-duration: var(--duration-base, 220ms);
+
+  position: relative;
+  block-size: var(--carousel-height);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  contain: layout paint;
+  touch-action: pan-x pan-y;
+}
+
+.root::-webkit-scrollbar {
+  display: none;
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--carousel-focus-ring);
+  outline-offset: 2px;
+}
+
+.track {
+  position: relative;
+  block-size: 100%;
+}
+
+.slide {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  border-radius: var(--carousel-radius);
+  background: var(--carousel-placeholder);
+  contain: strict;
+}
+
+.media {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity var(--carousel-fade-duration) ease-out;
+}
+
+.media[data-loaded='true'] {
+  opacity: 1;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  color: var(--text-secondary, #a6a6a6);
 }
