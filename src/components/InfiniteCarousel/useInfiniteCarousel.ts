@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   buildLayout,
   getAdjacentItems,
@@ -153,7 +154,7 @@ export function useInfiniteCarousel({ ratios, gap, overscan, prefetch }: Options
       lapShiftRef.current += Math.round((rebased - scrollX) / lapWidth)
       element.scrollLeft = rebased
       lastScrollXRef.current = element.scrollLeft
-      publish(element.scrollLeft)
+      flushSync(() => publish(element.scrollLeft))
     }
 
     lapShiftRef.current = middleLap - logicalLapRef.current

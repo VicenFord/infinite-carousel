@@ -149,6 +149,27 @@ describe('InfiniteCarousel', () => {
     expect(slideAtLeftEdge(carousel)?.getAttribute('aria-label')).toBe(before)
   })
 
+  it('moves the slides in the same task as the recenter jump', async () => {
+    const { carousel } = renderCarousel(makeItems(12))
+
+    carousel.scrollLeft = 150
+    fireEvent.scroll(carousel)
+    await act(() => new Promise(requestAnimationFrame))
+    const before = slideAtLeftEdge(carousel)?.getAttribute('aria-label')
+
+    const actEnvironment = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
+    Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', false)
+    try {
+      carousel.dispatchEvent(new Event('scrollend'))
+
+      expect(carousel.scrollLeft).toBeGreaterThan(150)
+      expect(slideAtLeftEdge(carousel)?.getAttribute('aria-label')).toBe(before)
+    } finally {
+      Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', actEnvironment)
+      await act(() => Promise.resolve())
+    }
+  })
+
   it('keeps the same item in view after a resize', async () => {
     const { carousel } = renderCarousel(makeItems(12, 1.25))
 
