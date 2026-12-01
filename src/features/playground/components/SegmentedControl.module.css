@@ -7,7 +7,7 @@
 }
 
 .legend {
-  padding: 0;
+  padding: 0 0 var(--space-2);
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -18,6 +18,8 @@
 .options {
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
+  min-block-size: var(--size-control);
   gap: var(--space-1);
   inline-size: fit-content;
   padding: var(--space-1);

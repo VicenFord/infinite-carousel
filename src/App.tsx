@@ -10,8 +10,7 @@ function App() {
           <span className={styles.accent}>Infinite</span> Carousel
         </h1>
         <p className={styles.lead}>
-          Scroll, swipe, use your mouse wheel or the arrow keys. It loops in both directions and
-          only renders what you can see.
+          It loops in both directions and only renders what&rsquo;s on or near the screen.
         </p>
       </header>
       <Playground />

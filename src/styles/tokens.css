@@ -65,6 +65,8 @@
   --radius-lg: 22px;
   --radius-pill: 999px;
 
+  --size-control: 48px;
+
   --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
   --shadow-glow: 0 0 0 1px rgb(242 201 76 / 0.35), 0 8px 32px rgb(242 201 76 / 0.12);
 
