@@ -3,9 +3,40 @@
   gap: var(--space-8);
   max-inline-size: 1280px;
   margin-inline: auto;
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-12) var(--space-4) var(--space-16);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 60ch;
+}
+
+.eyebrow {
+  color: var(--text-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .title {
   font-size: var(--font-size-2xl);
+}
+
+.accent {
+  background: var(--gradient-gold);
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-inline: var(--space-8);
+  }
 }
