@@ -9,7 +9,6 @@ export type SlideInfo = {
 export type CarouselStats = {
   total: number
   rendered: number
-  laps: number
   lap: number
   index: number
 }

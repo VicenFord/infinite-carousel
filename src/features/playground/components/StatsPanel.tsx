@@ -6,13 +6,14 @@ type Props = {
 }
 
 const formatter = new Intl.NumberFormat('en-US')
+const signedFormatter = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZero' })
 
 export function StatsPanel({ stats }: Props) {
   const entries = [
     { label: 'Photos', value: formatter.format(stats.total) },
     { label: 'Slides in the DOM', value: formatter.format(stats.rendered) },
     { label: 'Photo at the edge', value: formatter.format(stats.total ? stats.index + 1 : 0) },
-    { label: 'Lap', value: `${stats.lap + 1} / ${stats.laps}` },
+    { label: 'Loops from start', value: signedFormatter.format(stats.lap) },
   ]
 
   return (

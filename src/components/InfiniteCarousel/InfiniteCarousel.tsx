@@ -19,7 +19,7 @@ export function InfiniteCarousel<T>({
   onStatsChange,
 }: InfiniteCarouselProps<T>) {
   const ratios = items.map(getAspectRatio)
-  const { containerRef, trackWidth, height, slides, lap, index, laps } = useInfiniteCarousel({
+  const { containerRef, trackWidth, height, slides, lap, index } = useInfiniteCarousel({
     ratios,
     gap,
     overscan,
@@ -30,8 +30,8 @@ export function InfiniteCarousel<T>({
   const rendered = visibleSlides.length
 
   useEffect(() => {
-    onStatsChange?.({ total, rendered, laps, lap, index })
-  }, [onStatsChange, total, rendered, laps, lap, index])
+    onStatsChange?.({ total, rendered, lap, index })
+  }, [onStatsChange, total, rendered, lap, index])
 
   const isEmpty = items.length === 0
   const rootClassName = className ? `${styles.root} ${className}` : styles.root

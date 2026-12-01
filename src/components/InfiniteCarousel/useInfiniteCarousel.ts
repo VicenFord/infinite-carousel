@@ -70,6 +70,7 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
   const layoutRef = useRef<LoopLayout>(layout)
   const anchorRef = useRef<LoopAnchor | null>(null)
   const lapShiftRef = useRef(0)
+  const logicalLapRef = useRef(0)
 
   useLayoutEffect(() => {
     layoutRef.current = layout
@@ -118,9 +119,11 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
           ...item,
           logicalLap: item.lap - lapShift,
         })),
-        lap: Math.floor(scrollX / current.lapWidth),
+        lap: Math.floor(scrollX / current.lapWidth) - lapShift,
         index: anchor?.itemIndex ?? 0,
       }
+
+      logicalLapRef.current = next.lap
 
       setFrame((previous) => (isSameFrame(previous, next) ? previous : next))
     }
@@ -135,6 +138,7 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
       publish(rebased)
     }
 
+    lapShiftRef.current = middleLap - logicalLapRef.current
     const start = middleLap * lapWidth + getAnchorOffset(anchorRef.current, layoutRef.current)
     element.scrollLeft = start
     publish(start)
@@ -185,6 +189,5 @@ export function useInfiniteCarousel({ ratios, gap, overscan }: Options) {
     slides: isReady ? frame.slides : EMPTY_FRAME.slides,
     lap: isReady ? frame.lap : 0,
     index: isReady ? frame.index : 0,
-    laps,
   }
 }

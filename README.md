@@ -60,7 +60,7 @@ import { InfiniteCarousel } from '@/components/InfiniteCarousel'
 | `overscan` | `number` | Extra slides rendered on each side. Defaults to `2` |
 | `emptyState` | `ReactNode` | Shown when there are no items |
 | `className` | `string` | Extra class for the scroll container |
-| `onStatsChange` | `(stats: CarouselStats) => void` | Reports total items, mounted slides, current lap and the item at the left edge |
+| `onStatsChange` | `(stats: CarouselStats) => void` | Reports total items, mounted slides, the item at the left edge and how many full loops away from the starting point the user is |
 
 ### Theming
 

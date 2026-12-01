@@ -165,4 +165,38 @@ describe('InfiniteCarousel', () => {
 
     expect(slideAtLeftEdge(carousel)?.getAttribute('aria-label')).toBe(before)
   })
+  it('counts loops from the starting point without jumping when it recenters', async () => {
+    const onStatsChange = vi.fn()
+    render(
+      <InfiniteCarousel
+        items={makeItems(4)}
+        getKey={(item) => item.id}
+        getAspectRatio={(item) => item.ratio}
+        renderItem={(item) => item.id}
+        aria-label="Stats carousel"
+        onStatsChange={onStatsChange}
+      />,
+    )
+    const carousel = screen.getByRole('region', { name: 'Stats carousel' })
+    const scrollTo = async (left: number) => {
+      carousel.scrollLeft = left
+      fireEvent.scroll(carousel)
+      await act(() => new Promise(requestAnimationFrame))
+    }
+    const currentLoop = () => onStatsChange.mock.lastCall?.[0].lap
+
+    expect(currentLoop()).toBe(0)
+
+    await scrollTo(carousel.scrollLeft - 10)
+    expect(currentLoop()).toBe(-1)
+
+    await scrollTo(5)
+    const beforeRecenter = currentLoop()
+    expect(beforeRecenter).toBeLessThan(-1)
+
+    fireEvent(carousel, new Event('scrollend'))
+
+    expect(carousel.scrollLeft).toBeGreaterThan(5)
+    expect(currentLoop()).toBe(beforeRecenter)
+  })
 })
