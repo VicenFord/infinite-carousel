@@ -9,12 +9,3 @@
 .title {
   font-size: var(--font-size-2xl);
 }
-
-.placeholder {
-  display: grid;
-  place-items: center;
-  block-size: 100%;
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  color: var(--color-white);
-}

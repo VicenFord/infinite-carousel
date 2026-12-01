@@ -1,0 +1,30 @@
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity var(--duration-base, 220ms) ease-out;
+}
+
+.image[data-loaded='true'] {
+  opacity: 1;
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  block-size: 100%;
+  padding: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.fallbackIcon {
+  inline-size: 28px;
+  block-size: 28px;
+}
