@@ -1,3 +1,4 @@
+export { CarouselSkeleton } from './components/CarouselSkeleton'
 export { PicsumGallery } from './components/PicsumGallery'
 export { PhotoCarousel } from './components/PhotoCarousel'
 export { useUploadedPhotos } from './hooks/useUploadedPhotos'

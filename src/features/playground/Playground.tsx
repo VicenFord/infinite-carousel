@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CarouselStats } from '@/components/InfiniteCarousel'
 import { SegmentedControl } from '@/components/SegmentedControl'
-import { PhotoCarousel, PicsumGallery, useUploadedPhotos } from '@/features/gallery'
+import { CarouselSkeleton, PhotoCarousel, PicsumGallery, useUploadedPhotos } from '@/features/gallery'
 import { useI18n } from '@/i18n'
 import { StatsPanel } from './components/StatsPanel'
 import styles from './Playground.module.css'
@@ -65,6 +65,12 @@ export function Playground() {
                 {t.playground.clear}
               </button>
             )}
+            {uploads.pending > 0 && (
+              <span className={styles.pending} role="status">
+                <span className={styles.spinner} aria-hidden="true" />
+                {t.playground.adding(uploads.pending)}
+              </span>
+            )}
           </div>
         )}
 
@@ -80,6 +86,8 @@ export function Playground() {
 
       {source === 'picsum' ? (
         <PicsumGallery count={count} onStatsChange={onStatsChange} />
+      ) : uploads.photos.length === 0 && uploads.pending > 0 ? (
+        <CarouselSkeleton label={t.playground.adding(uploads.pending)} />
       ) : (
         <PhotoCarousel
           photos={uploads.photos}

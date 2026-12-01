@@ -21,6 +21,7 @@ export const en = {
     uploads: 'Your photos',
     photos: 'Photos',
     addPhotos: 'Add photos',
+    adding: (count: number) => plural(count, 'Adding 1 photo…', `Adding ${count} photos…`),
     clear: 'Clear',
     showStats: 'Show stats',
     uploadsEmpty: 'Add a few photos of any size to see how the carousel adapts to them.',

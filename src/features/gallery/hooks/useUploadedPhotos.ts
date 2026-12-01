@@ -36,7 +36,9 @@ async function readPhoto(file: File): Promise<{ photo: GalleryPhoto; url: string
 export function useUploadedPhotos() {
   const [photos, setPhotos] = useState<GalleryPhoto[]>([])
   const [rejected, setRejected] = useState(0)
+  const [pending, setPending] = useState(0)
   const urlsRef = useRef<string[]>([])
+  const generationRef = useRef(0)
 
   useEffect(() => {
     const urls = urlsRef.current
@@ -44,8 +46,21 @@ export function useUploadedPhotos() {
   }, [])
 
   const add = async (files: Iterable<File>) => {
-    const results = await Promise.allSettled(Array.from(files, readPhoto))
+    const batch = Array.from(files)
+    if (batch.length === 0) return
+
+    const generation = generationRef.current
+    setPending((current) => current + batch.length)
+
+    const results = await Promise.allSettled(batch.map(readPhoto))
     const added = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
+
+    setPending((current) => current - batch.length)
+
+    if (generation !== generationRef.current) {
+      added.forEach(({ url }) => URL.revokeObjectURL(url))
+      return
+    }
 
     urlsRef.current.push(...added.map(({ url }) => url))
     setPhotos((current) => [...current, ...added.map(({ photo }) => photo)])
@@ -53,11 +68,12 @@ export function useUploadedPhotos() {
   }
 
   const clear = () => {
+    generationRef.current += 1
     urlsRef.current.forEach((url) => URL.revokeObjectURL(url))
     urlsRef.current.length = 0
     setPhotos([])
     setRejected(0)
   }
 
-  return { photos, rejected, add, clear }
+  return { photos, rejected, pending, add, clear }
 }

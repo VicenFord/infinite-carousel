@@ -23,6 +23,7 @@ export const es: Messages = {
     uploads: 'Tus fotos',
     photos: 'Fotos',
     addPhotos: 'Agregar fotos',
+    adding: (count: number) => plural(count, 'Agregando 1 foto…', `Agregando ${count} fotos…`),
     clear: 'Limpiar',
     showStats: 'Mostrar estadísticas',
     uploadsEmpty: 'Agregá algunas fotos de cualquier tamaño para ver cómo se adapta el carrusel.',

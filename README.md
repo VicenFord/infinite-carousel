@@ -12,7 +12,7 @@ An infinite, scroll-driven image carousel built with React 19 and TypeScript. It
 - **Constant DOM size.** Only visible slides plus a small overscan are mounted: about 7 slides on desktop for 12, 1,000 or 5,000 photos.
 - **Right-sized images.** Each photo is requested at its displayed width times the device pixel ratio, rounded to 100px steps for better cache reuse.
 - **Fast on small screens.** The next few photos in the scroll direction are prefetched with low priority without adding DOM nodes, a tiny blurred placeholder shows while each photo loads, and connections to the image service are opened early with `preconnect`.
-- **Loading, empty and error states.** A skeleton while photos load, an empty state when there is nothing to show, and an error state with retry that tells offline and timeout errors apart.
+- **Loading, empty and error states.** A skeleton while photos load (from Picsum or from your device), an empty state when there is nothing to show, and an error state with retry that tells offline and timeout errors apart.
 - **Reusable.** The carousel is generic over its items and knows nothing about Picsum or images.
 - **English and Spanish.** The demo detects the browser language, can be switched at any time and remembers the choice. Numbers are formatted per locale, and the carousel's accessible names are translatable.
 - **Playground.** Switch between 12, 100, 1,000 and 5,000 Picsum photos, add your own photos of any size, and show live stats of how many slides are in the DOM.
